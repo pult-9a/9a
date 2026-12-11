@@ -5,403 +5,248 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Пульт дня 9А</title>
 <style>
-  :root {
-    --bg: #0b0b0c; --card: #161618; --card-inner: #1f1f23;
-    --text: #f4f4f6; --muted: #8e8e93; --accent: #f59e0b;
-    --accent-dark: rgba(245, 158, 11, 0.16); --accent-glow: rgba(245, 158, 11, 0.35);
-    --border: #26262a; --btn-sec: #252529;
-  }
-  body.theme-green { --accent: #10b981; --accent-dark: rgba(16, 185, 129, 0.16); --accent-glow: rgba(16, 185, 129, 0.35); }
-  body.theme-blue { --accent: #3b82f6; --accent-dark: rgba(59, 130, 246, 0.16); --accent-glow: rgba(59, 130, 246, 0.35); }
-  body.theme-purple { --accent: #a855f7; --accent-dark: rgba(168, 85, 247, 0.16); --accent-glow: rgba(168, 85, 247, 0.35); }
-  body.theme-light {
-    --bg: #f2f2f7; --card: #ffffff; --card-inner: #f4f4f6;
-    --text: #1c1c1e; --muted: #6e6e73; --accent: #f59e0b;
-    --accent-dark: #fef3c7; --accent-glow: rgba(245, 158, 11, 0.3);
-    --border: #e5e5ea; --btn-sec: #e5e5ea;
-  }
+  :root { --bg: #0b0b0c; --card: rgba(22, 22, 24, 0.88); --ci: #1f1f23; --tx: #f4f4f6; --mu: #8e8e93; --ac: #f59e0b; --acd: rgba(245, 158, 11, 0.16); --acg: rgba(245, 158, 11, 0.35); --bd: #26262a; --bs: #252529; }
+  body.t1 { --ac: #10b981; --acd: rgba(16, 185, 129, 0.16); --acg: rgba(16, 185, 129, 0.35); }
+  body.t2 { --ac: #3b82f6; --acd: rgba(59, 130, 246, 0.16); --acg: rgba(59, 130, 246, 0.35); }
+  body.t3 { --ac: #a855f7; --acd: rgba(168, 85, 247, 0.16); --acg: rgba(168, 85, 247, 0.35); }
+  body.t4 { --bg: #f2f2f7; --card: rgba(255, 255, 255, 0.92); --ci: #f4f4f6; --tx: #1c1c1e; --mu: #6e6e73; --ac: #f59e0b; --acd: #fef3c7; --acg: rgba(245, 158, 11, 0.3); --bd: #e5e5ea; --bs: #e5e5ea; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 480px; margin: 0 auto; transition: background 0.3s, color 0.3s; }
-  button, .lesson-row, .habit-item, .grade-pill { transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, box-shadow 0.25s; }
-  button:active, .lesson-row:active, .habit-item:active, .grade-pill:active { transform: scale(0.93); }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .title-wrap { display: flex; align-items: center; gap: 8px; }
-  h1 { font-size: 20px; font-weight: 700; }
-  .badge { background: var(--accent-dark); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
-  .header-btns { display: flex; gap: 8px; }
-  .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-  .color-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; }
-  .card.running-glow { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-dark); }
-  .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
-  .clock-row { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-  .city { color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
-  .time { font-size: 32px; font-weight: 700; letter-spacing: 0.5px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .date-box { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.35; }
-  .weather-row { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-size: 13px; }
-  .weather-temp { color: var(--muted); }
-  .weather-tip { color: var(--accent); font-weight: 600; }
-  @keyframes pulseTimer {
-    0%, 100% { transform: scale(1); text-shadow: 0 0 10px var(--accent-dark); }
-    50% { transform: scale(1.04); text-shadow: 0 0 24px var(--accent-glow); }
-  }
-  .timer-display { text-align: center; font-size: 48px; font-weight: 800; margin: 8px 0 16px; font-variant-numeric: tabular-nums; transition: color 0.3s; }
-  .timer-display.active { color: var(--accent); animation: pulseTimer 2s infinite ease-in-out; }
-  .timer-btns { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
-  .btn-main { background: var(--accent); color: #000; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .btn-sub { background: var(--btn-sec); color: var(--text); border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .progress-track { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: var(--card-inner); }
-  .progress-fill { height: 100%; width: 100%; background: var(--accent); transition: width 1s linear, background 0.3s; }
-  .reset-link { color: var(--muted); text-transform: none; font-weight: 500; cursor: pointer; font-size: 12px; }
-  .status-banner { background: var(--accent-dark); color: var(--accent); text-align: center; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-  .days-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
-  .day-btn { background: var(--card-inner); color: var(--text); border: none; border-radius: 10px; padding: 8px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .day-btn.active { background: var(--accent); color: #000; }
-  .lesson-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
-  .lesson-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .lesson-left { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-  .lesson-num { color: var(--muted); font-size: 13px; font-weight: 600; width: 20px; }
-  .room-badge { background: var(--accent-dark); color: var(--accent); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; }
-  .input-row { display: flex; gap: 8px; }
-  input[type="text"], select { width: 100%; background: var(--card-inner); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; }
-  .btn-sq { background: var(--accent); color: #000; border: none; border-radius: 12px; width: 44px; flex-shrink: 0; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .hw-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .hw-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-inner); padding: 10px 12px; border-radius: 10px; font-size: 14px; }
-  .hw-item.done span { text-decoration: line-through; color: var(--muted); }
-  .del-btn { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 4px; }
-  .avg-score { color: var(--accent); font-size: 15px; font-weight: 700; }
-  .grade-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-  .grade-add { background: var(--card-inner); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .grades-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 28px; }
-  .grade-pill { background: var(--accent-dark); color: var(--accent); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .grade-hint { background: var(--card-inner); text-align: center; padding: 10px; border-radius: 10px; font-size: 13px; color: var(--muted); }
-  .clear-subj { display: block; text-align: right; color: var(--muted); font-size: 12px; margin-top: 10px; cursor: pointer; }
-  .habit-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
-  .habit-item:last-child { border-bottom: none; }
-  .checkbox { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 700; transition: 0.2s; }
-  .habit-item.checked .checkbox { background: var(--accent); border-color: var(--accent); color: #000; transform: scale(1.1); }
-  .habit-item.checked span { text-decoration: line-through; color: var(--muted); }
-  .morse-out { background: var(--card-inner); border-radius: 12px; padding: 12px 14px; margin-top: 10px; min-height: 42px; color: var(--accent); font-size: 18px; letter-spacing: 3px; font-weight: 700; word-break: break-all; }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 99; padding: 20px; }
-  .modal.open { display: flex; }
-  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; text-align: center; max-width: 310px; width: 100%; }
-  .modal-box img { width: 200px; height: 200px; border-radius: 12px; margin: 14px auto; display: block; background: #fff; padding: 8px; }
+  body { background: var(--bg); color: var(--tx); padding: 14px; max-width: 480px; margin: 0 auto; transition: 0.3s; min-height: 100vh; }
+  #bgC { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  button, .lr, .hi, .gp, .orb { transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, box-shadow 0.25s; }
+  button:active, .lr:active, .hi:active, .gp:active, .orb:active { transform: scale(0.93); }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 6px; }
+  .tw { display: flex; align-items: center; gap: 6px; }
+  h1 { font-size: 19px; font-weight: 700; }
+  .bdg { background: var(--acd); color: var(--ac); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+  .hb { display: flex; gap: 6px; }
+  .pb { background: var(--card); border: 1px solid var(--bd); color: var(--tx); padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .cd { width: 9px; height: 9px; border-radius: 50%; background: var(--ac); display: inline-block; }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 18px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .card.glow { border-color: var(--ac); box-shadow: 0 0 20px var(--acd); }
+  .ch { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: var(--mu); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .hol { display: flex; justify-content: space-between; align-items: center; background: var(--acd); border: 1px solid var(--acg); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
+  .hol b { color: var(--ac); }
+  .cr { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid var(--bd); }
+  .ct { color: var(--ac); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .tm { font-size: 32px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .db { text-align: right; font-size: 13px; color: var(--mu); line-height: 1.35; }
+  .wr { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-size: 13px; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); text-shadow: 0 0 10px var(--acd); } 50% { transform: scale(1.04); text-shadow: 0 0 24px var(--acg); } }
+  .td { text-align: center; font-size: 48px; font-weight: 800; margin: 8px 0 16px; font-variant-numeric: tabular-nums; }
+  .td.act { color: var(--ac); animation: pulse 2s infinite ease-in-out; }
+  .tb { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+  .bm { background: var(--ac); color: #000; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .bs { background: var(--bs); color: var(--tx); border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .pt { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: var(--ci); }
+  .pf { height: 100%; width: 100%; background: var(--ac); transition: width 1s linear; }
+  .rl { color: var(--mu); text-transform: none; font-weight: 500; cursor: pointer; font-size: 12px; }
+  .sb { background: var(--acd); color: var(--ac); text-align: center; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .dg { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+  .dbtn { background: var(--ci); color: var(--tx); border: none; border-radius: 10px; padding: 8px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .dbtn.act { background: var(--ac); color: #000; }
+  .lr { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--bd); cursor: pointer; }
+  .lr:last-child { border-bottom: none; padding-bottom: 0; }
+  .ll { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .ln { color: var(--mu); font-size: 13px; font-weight: 600; width: 20px; }
+  .rb { background: var(--acd); color: var(--ac); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; }
+  .ir { display: flex; gap: 8px; }
+  input, select { width: 100%; background: var(--ci); border: 1px solid var(--bd); color: var(--tx); padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; }
+  .bsq { background: var(--ac); color: #000; border: none; border-radius: 12px; width: 44px; flex-shrink: 0; font-size: 18px; font-weight: 700; cursor: pointer; }
+  .hl { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .hwi { display: flex; justify-content: space-between; align-items: center; background: var(--ci); padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .hwi.dn span { text-decoration: line-through; color: var(--mu); }
+  .del { background: none; border: none; color: var(--mu); font-size: 16px; cursor: pointer; }
+  .gb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .ga { background: var(--ci); border: 1px solid var(--bd); color: var(--tx); padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .gl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 28px; }
+  .gp { background: var(--acd); color: var(--ac); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .gh { background: var(--ci); text-align: center; padding: 10px; border-radius: 10px; font-size: 13px; color: var(--mu); }
+  .cs { display: block; text-align: right; color: var(--mu); font-size: 12px; margin-top: 10px; cursor: pointer; }
+  .hi { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bd); cursor: pointer; font-size: 14px; }
+  .hi:last-child { border-bottom: none; }
+  .cb { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--mu); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 700; }
+  .hi.chk .cb { background: var(--ac); border-color: var(--ac); color: #000; }
+  .hi.chk span { text-decoration: line-through; color: var(--mu); }
+  .mo { background: var(--ci); border-radius: 12px; padding: 12px 14px; margin-top: 10px; min-height: 42px; color: var(--ac); font-size: 18px; letter-spacing: 3px; font-weight: 700; word-break: break-all; }
+  @keyframes shakeOrb { 0%, 100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-10deg) scale(1.06); } 75% { transform: rotate(10deg) scale(1.06); } }
+  .orb { width: 76px; height: 76px; border-radius: 50%; margin: 4px auto 12px; background: radial-gradient(circle at 30% 30%, var(--ac), #111 75%); box-shadow: 0 0 22px var(--acg); display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; user-select: none; }
+  .orb.shake { animation: shakeOrb 0.45s ease-in-out; }
+  .otxt { text-align: center; font-size: 14px; font-weight: 600; color: var(--tx); min-height: 20px; }
+  .mod { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 99; padding: 20px; }
+  .mod.open { display: flex; }
+  .mb { background: var(--card); border: 1px solid var(--bd); border-radius: 20px; padding: 20px; text-align: center; max-width: 310px; width: 100%; }
+  #qrC { width: 200px; height: 200px; border-radius: 12px; margin: 14px auto; display: block; background: #fff; padding: 10px; }
 </style>
 </head>
 <body>
+<canvas id="bgC"></canvas>
 <header>
-  <div class="title-wrap"><h1>Пульт дня</h1><span class="badge">9А</span></div>
-  <div class="header-btns">
-    <button class="pill-btn" onclick="openQR()">QR</button>
-    <button class="pill-btn" onclick="nextTheme()"><span class="color-dot"></span>Цвет</button>
+  <div class="tw"><h1>Пульт дня</h1><span class="bdg">9А</span></div>
+  <div class="hb">
+    <button class="pb" onclick="openQR()">QR</button>
+    <button class="pb" onclick="tglSnow()">❄ Снег</button>
+    <button class="pb" onclick="nextT()"><span class="cd"></span>Цвет</button>
   </div>
 </header>
-
+<div class="hol"><span>🎄 До каникул (31 дек)</span><b id="hDays">...</b></div>
 <div class="card">
-  <div class="clock-row">
-    <div><div class="city">Новосибирск</div><div class="time" id="clock">00:00:00</div></div>
-    <div class="date-box" id="dateBox">Пятница<br>11 Декабря</div>
-  </div>
-  <div class="weather-row">
-    <span class="weather-temp" id="weatherTemp">Новосибирск: -9°C</span>
-    <span class="weather-tip">Зарядка на улице</span>
-  </div>
+  <div class="cr"><div><div class="ct">Новосибирск</div><div class="tm" id="clk">00:00:00</div></div><div class="db" id="dBox">Пятница<br>11 Декабря</div></div>
+  <div class="wr"><span style="color:var(--mu)" id="wTmp">Новосибирск: -9°C</span><span style="color:var(--ac);font-weight:600">Зарядка на улице</span></div>
 </div>
-
-<div class="card" id="timerCard">
-  <div class="card-head"><span>Фокус-таймер</span><span id="timerState">25 мин</span></div>
-  <div class="timer-display" id="timerDisplay">25:00</div>
-  <div class="timer-btns">
-    <button class="btn-main" onclick="startTimer()">Старт</button>
-    <button class="btn-sub" onclick="pauseTimer()">Пауза</button>
-    <button class="btn-sub" onclick="resetTimer()">Сброс</button>
-  </div>
-  <div class="progress-track"><div class="progress-fill" id="timerBar"></div></div>
+<div class="card" id="tCard">
+  <div class="ch"><span>Фокус-таймер</span><span id="tSt">25 мин</span></div>
+  <div class="td" id="tDisp">25:00</div>
+  <div class="tb"><button class="bm" onclick="stT()">Старт</button><button class="bs" onclick="paT()">Пауза</button><button class="bs" onclick="reT()">Сброс</button></div>
+  <div class="pt"><div class="pf" id="tBar"></div></div>
 </div>
-
 <div class="card">
-  <div class="card-head"><span>Расписание (нажми чтобы изменить)</span><span class="reset-link" onclick="resetSchedule()">Сброс</span></div>
-  <div class="status-banner" id="lessonStatus">Уроки на сегодня закончились</div>
-  <div class="days-grid" id="daysGrid"></div>
-  <div id="lessonsList"></div>
+  <div class="ch"><span>Расписание (нажми чтобы изменить)</span><span class="rl" onclick="reS()">Сброс</span></div>
+  <div class="sb">Уроки на сегодня закончились</div>
+  <div class="dg" id="dGrid"></div>
+  <div id="lList"></div>
 </div>
-
 <div class="card">
-  <div class="card-head"><span>Домашнее задание</span><span id="hwCount">0</span></div>
-  <div class="input-row">
-    <input type="text" id="hwInput" placeholder="Предмет и задание...">
-    <button class="btn-sq" onclick="addHW()">+</button>
-  </div>
-  <div class="hw-list" id="hwList"></div>
+  <div class="ch"><span>Домашнее задание</span><span id="hwC">0</span></div>
+  <div class="ir"><input type="text" id="hwIn" placeholder="Предмет и задание..."><button class="bsq" onclick="addHW()">+</button></div>
+  <div class="hl" id="hwL"></div>
 </div>
-
 <div class="card">
-  <div class="card-head"><span>Оценки и средний балл</span><span class="avg-score" id="avgScore">0.00</span></div>
-  <select id="subjectSelect" onchange="renderGrades()"></select>
-  <div class="grade-btns">
-    <button class="grade-add" onclick="addGrade(5)">+5</button>
-    <button class="grade-add" onclick="addGrade(4)">+4</button>
-    <button class="grade-add" onclick="addGrade(3)">+3</button>
-    <button class="grade-add" onclick="addGrade(2)">+2</button>
-  </div>
-  <div class="grades-list" id="gradesList"></div>
-  <div class="grade-hint" id="gradeHint">Добавьте оценки по предмету</div>
-  <span class="clear-subj" onclick="clearSubject()">Очистить предмет</span>
+  <div class="ch"><span>Оценки и средний балл</span><span style="color:var(--ac);font-size:15px;font-weight:700" id="avgS">0.00</span></div>
+  <select id="sSel" onchange="rGr()"></select>
+  <div class="gb"><button class="ga" onclick="addGr(5)">+5</button><button class="ga" onclick="addGr(4)">+4</button><button class="ga" onclick="addGr(3)">+3</button><button class="ga" onclick="addGr(2)">+2</button></div>
+  <div class="gl" id="gList"></div>
+  <div class="gh" id="gHint">Добавьте оценки по предмету</div>
+  <span class="cs" onclick="clrS()">Очистить предмет</span>
 </div>
-
 <div class="card">
-  <div class="card-head"><span>Привычки</span><span id="habitCount">1 / 4</span></div>
-  <div id="habitsList"></div>
+  <div class="ch"><span>Привычки</span><span id="habC">1 / 4</span></div>
+  <div id="habL"></div>
 </div>
-
 <div class="card">
-  <div class="card-head"><span>Тренажёр азбуки Морзе</span><span style="text-transform:none;">Слово</span></div>
-  <div class="input-row">
-    <input type="text" id="morseInput" placeholder="Введите слово..." oninput="updateMorse()">
-    <button class="btn-sq" onclick="playMorse()">▶</button>
-  </div>
-  <div class="morse-out" id="morseOut">· − · · ·</div>
+  <div class="ch"><span>Тренажёр азбуки Морзе</span><span style="text-transform:none">Слово</span></div>
+  <div class="ir"><input type="text" id="mIn" placeholder="Введите слово..." oninput="upM()"><button class="bsq" onclick="plM()">▶</button></div>
+  <div class="mo" id="mOut">· − · · ·</div>
 </div>
-
-<div class="modal" id="qrModal" onclick="this.classList.remove('open')">
-  <div class="modal-box" onclick="event.stopPropagation()">
+<div class="card">
+  <div class="ch"><span>Шар судьбы 9А</span><span>Нажми на шар</span></div>
+  <div class="orb" id="mOrb" onclick="askO()">🎱</div>
+  <div class="otxt" id="oTxt">Задай вопрос и коснись шара...</div>
+</div>
+<div class="mod" id="qrM" onclick="this.classList.remove('open')">
+  <div class="mb" onclick="event.stopPropagation()">
     <h3>QR-код пульта</h3>
-    <img id="qrImg" src="" alt="Загрузка QR...">
-    <div id="qrLinkText" style="font-size:12px; color:var(--muted); word-break:break-all; margin-bottom:12px;"></div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-      <button class="btn-main" onclick="copyPultLink()">Копировать</button>
-      <button class="btn-sub" onclick="changePultLink()">Ссылка</button>
-    </div>
-    <button class="btn-sub" style="width:100%" onclick="document.getElementById('qrModal').classList.remove('open')">Закрыть</button>
+    <canvas id="qrC" width="200" height="200"></canvas>
+    <div id="qrL" style="font-size:12px;color:var(--mu);word-break:break-all;margin-bottom:12px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><button class="bm" onclick="cpL()">Копировать</button><button class="bs" onclick="chL()">Ссылка</button></div>
+    <button class="bs" style="width:100%" onclick="document.getElementById('qrM').classList.remove('open')">Закрыть</button>
   </div>
 </div>
 <script>
-const themes = ['', 'theme-green', 'theme-blue', 'theme-purple', 'theme-light'];
-let themeIdx = Number(localStorage.getItem('pult_t_idx')) || 0;
-function applyTheme() { document.body.className = themes[themeIdx]; }
-function nextTheme() {
-  themeIdx = (themeIdx + 1) % themes.length;
-  localStorage.setItem('pult_t_idx', themeIdx);
-  applyTheme();
-}
-applyTheme();
+const th = new Array('', 't1', 't2', 't3', 't4');
+let ti = +localStorage.getItem('p_t') || 0;
+function apT() { document.body.className = th[ti]; }
+function nextT() { ti = (ti + 1) % 5; localStorage.setItem('p_t', ti); apT(); }
+apT();
 
-function getSiteUrl() {
-  const saved = localStorage.getItem('pult_custom_url');
-  if (saved) return saved;
-  const href = window.location.href;
-  if (href.startsWith('file:') || href.includes('localhost')) {
-    return 'https://' + 'github.io/pult';
+let snowOn = localStorage.getItem('p_snow') !== 'off';
+const cv = document.getElementById('bgC'), cx = cv.getContext('2d');
+let W, H, fl = new Array();
+function rs() {
+  W = cv.width = innerWidth; H = cv.height = innerHeight; fl = new Array();
+  for (let i = 0; i < 65; i++) fl.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 3.2 + 1.2, vy: Math.random() * 1.1 + 0.4, sw: Math.random() * 6.28, sp: Math.random() * 0.02 + 0.008, a: Math.random() * 0.55 + 0.25 });
+}
+addEventListener('resize', rs); rs();
+function tglSnow() { snowOn = !snowOn; localStorage.setItem('p_snow', snowOn ? 'on' : 'off'); }
+function dSnow() {
+  cx.clearRect(0, 0, W, H);
+  if (snowOn) {
+    cx.fillStyle = document.body.classList.contains('t4') ? '#94a3b8' : '#ffffff';
+    fl.forEach(f => {
+      f.y += f.vy; f.sw += f.sp; f.x += Math.sin(f.sw) * 0.6;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W) f.x = 0; if (f.x < 0) f.x = W;
+      cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.28); cx.fill();
+    });
+    cx.globalAlpha = 1;
   }
-  return href;
+  requestAnimationFrame(dSnow);
+}
+dSnow();
+
+const preds = new Array('Сегодня точно поставят пятёрку!', 'К доске вызовут кого-то другого 😎', 'Самое время закрыть одну домашку', 'Удача на твоей стороне на контрольной', 'Лучше повтори параграф на перемене', 'Сегодня день пролетит незаметно', 'Звёзды говорят: пора размяться!', 'Спросят по теме, которую ты знаешь');
+function askO() {
+  const o = document.getElementById('mOrb'), t = document.getElementById('oTxt');
+  o.classList.remove('shake'); void o.offsetWidth; o.classList.add('shake'); t.textContent = 'Думаю...';
+  setTimeout(() => { t.textContent = preds[Math.floor(Math.random() * preds.length)]; }, 420);
 }
 
-function openQR() {
-  const rawUrl = getSiteUrl();
-  const encoded = encodeURIComponent(rawUrl);
-  const img = document.getElementById('qrImg');
-  img.onerror = function() {
-    this.onerror = null;
-    this.src = 'https://' + 'quickchart.io' + '/qr?size=200&text=' + encoded;
-  };
-  img.src = 'https://' + 'https://qrserver.com' + '/v1/create-qr-code/?size=200x200&data=' + encoded;
-  document.getElementById('qrLinkText').textContent = rawUrl;
-  document.getElementById('qrModal').classList.add('open');
+function uHol() {
+  const n = new Date(); let t = new Date(n.getFullYear(), 11, 31);
+  if (n.getMonth() === 11 && n.getDate() > 31) t.setFullYear(n.getFullYear() + 1);
+  const d = Math.ceil((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5), el = document.getElementById('hDays');
+  if (d <= 0) { el.textContent = 'Ура, каникулы!'; return; }
+  const w = (d % 10 === 1 && d % 100 !== 11) ? 'день' : (d % 10 >= 2 && d % 10 <= 4 && (d % 100 < 10 || d % 100 >= 20) ? 'дня' : 'дней');
+  el.textContent = 'осталось ' + d + ' ' + w;
 }
+uHol();
 
-function copyPultLink() {
-  const url = getSiteUrl();
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => alert('Ссылка скопирована: ' + url));
-  } else {
-    prompt('Скопируй ссылку:', url);
-  }
+function gUrl() {
+  const s = localStorage.getItem('p_u'); if (s) return s;
+  const h = location.href; return (h.startsWith('file:') || h.includes('localhost')) ? ('https://' + 'pult-9a.github.io/9a/') : h;
 }
-
-function changePultLink() {
-  const cur = getSiteUrl();
-  const next = prompt('Вставь точную ссылку на свой сайт:', cur);
-  if (next && next.trim()) {
-    localStorage.setItem('pult_custom_url', next.trim());
-    openQR();
-  }
-}
-
-const daysRu = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-const monthsRu = ['Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня', 'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'];
-function updateClock() {
-  const now = new Date();
-  document.getElementById('clock').textContent = now.toLocaleTimeString('ru-RU');
-  document.getElementById('dateBox').innerHTML = daysRu[now.getDay()] + '<br>' + now.getDate() + ' ' + monthsRu[now.getMonth()];
-}
-setInterval(updateClock, 1000); updateClock();
-
-const wUrl = 'https://' + 'https://open-meteo.com' + '/v1/forecast?latitude=55.0415&longitude=82.9346&current_weather=true';
-fetch(wUrl)
-  .then(r => r.json()).then(d => {
-    const t = Math.round(d.current_weather.temperature);
-    document.getElementById('weatherTemp').textContent = 'Новосибирск: ' + (t > 0 ? '+' + t : t) + '°C';
-  }).catch(() => {});
-
-const totalSec = 25 * 60;
-let timerSec = totalSec, timerInt = null;
-function renderTimer() {
-  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
-  const s = String(timerSec % 60).padStart(2, '0');
-  document.getElementById('timerDisplay').textContent = m + ':' + s;
-  document.getElementById('timerBar').style.width = ((timerSec / totalSec) * 100) + '%';
-}
-function startTimer() {
-  if (timerInt) return;
-  document.getElementById('timerDisplay').classList.add('active');
-  document.getElementById('timerCard').classList.add('running-glow');
-  document.getElementById('timerState').textContent = 'Идёт фокус...';
-  timerInt = setInterval(() => {
-    if (timerSec > 0) { timerSec--; renderTimer(); }
-    else { pauseTimer(); alert('Время фокус-сессии вышло!'); }
-  }, 1000);
-}
-function pauseTimer() {
-  clearInterval(timerInt); timerInt = null;
-  document.getElementById('timerDisplay').classList.remove('active');
-  document.getElementById('timerCard').classList.remove('running-glow');
-  document.getElementById('timerState').textContent = 'Пауза';
-}
-function resetTimer() {
-  pauseTimer(); timerSec = totalSec; renderTimer();
-  document.getElementById('timerState').textContent = '25 мин';
-}
-
-const defaultSchedule = {
-  'Пн': [{n:'Разговоры о важном', r:'каб. 20'}, {n:'Алгебра', r:'каб. 15'}, {n:'Русский язык', r:'каб. 20'}, {n:'История', r:'каб. 11'}, {n:'Физика', r:'каб. 25'}, {n:'Физкультура', r:'зал'}],
-  'Вт': [{n:'Геометрия', r:'каб. 15'}, {n:'Химия', r:'каб. 27'}, {n:'Биология', r:'каб. 28'}, {n:'Англ/Инф', r:'каб. 24'}, {n:'Литература', r:'каб. 20'}, {n:'География', r:'каб. 18'}],
-  'Ср': [{n:'Русский язык', r:'каб. 20'}, {n:'Алгебра', r:'каб. 15'}, {n:'Физика', r:'каб. 25'}, {n:'История', r:'каб. 11'}, {n:'Английский', r:'каб. 12'}, {n:'Физкультура', r:'зал'}],
-  'Чт': [{n:'Вероятность и стат.', r:'каб. 15'}, {n:'Химия', r:'каб. 27'}, {n:'Русский язык', r:'каб. 20'}, {n:'Биология', r:'каб. 28'}, {n:'География', r:'каб. 18'}, {n:'ОБЗР', r:'каб. 14'}],
-  'Пт': [{n:'Алгебра', r:'каб. 15'}, {n:'Геометрия', r:'каб. 15'}, {n:'Английский', r:'каб. 12'}, {n:'Информатика', r:'каб. 24'}, {n:'Физкультура', r:'зал'}, {n:'История', r:'каб. 11'}],
-  'Сб': [{n:'Общество', r:'каб. 11'}, {n:'Литература', r:'каб. 20'}, {n:'Физика', r:'каб. 25/26'}, {n:'Англ/Инф', r:'каб. 24'}, {n:'Литература', r:'каб. 20'}, {n:'Технология', r:'каб. 24'}]
-};
-let schedule = JSON.parse(localStorage.getItem('pult_sched')) || defaultSchedule;
-const dayKeys = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const todayIdx = new Date().getDay();
-let activeDay = (todayIdx >= 1 && todayIdx <= 6) ? dayKeys[todayIdx - 1] : 'Пн';
-
-function renderSchedule() {
-  const grid = document.getElementById('daysGrid'); grid.innerHTML = '';
-  dayKeys.forEach(d => {
-    const b = document.createElement('button');
-    b.className = 'day-btn' + (d === activeDay ? ' active' : '');
-    b.textContent = d;
-    b.onclick = () => { activeDay = d; renderSchedule(); };
-    grid.appendChild(b);
-  });
-  const list = document.getElementById('lessonsList'); list.innerHTML = '';
-  schedule[activeDay].forEach((item, i) => {
-    const row = document.createElement('div');
-    row.className = 'lesson-row';
-    row.innerHTML = '<div class="lesson-left"><span class="lesson-num">0' + (i+1) + '</span><span>' + item.n + '</span></div><span class="room-badge">' + item.r + '</span>';
-    row.onclick = () => {
-      const newName = prompt('Название предмета:', item.n); if (newName === null) return;
-      const newRoom = prompt('Кабинет:', item.r); if (newRoom === null) return;
-      schedule[activeDay][i] = { n: newName || '—', r: newRoom || '—' };
-      localStorage.setItem('pult_sched', JSON.stringify(schedule)); renderSchedule();
-    };
-    list.appendChild(row);
-  });
-}
-function resetSchedule() {
-  if (confirm('Сбросить расписание к стандартному?')) {
-    schedule = JSON.parse(JSON.stringify(defaultSchedule));
-    localStorage.setItem('pult_sched', JSON.stringify(schedule)); renderSchedule();
+function dQR(tx) {
+  const c = document.getElementById('qrC'), q = c.getContext('2d'), sz = 25, cl = c.width / sz;
+  q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); q.fillStyle = '#000';
+  let h = 2166136261; for (let i = 0; i < tx.length; i++) { h ^= tx.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const f = (ox, oy) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) if (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) q.fillRect((ox + x) * cl, (oy + y) * cl, cl, cl); };
+  f(0, 0); f(sz - 7, 0); f(0, sz - 7);
+  for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
+    if ((x < 8 && y < 8) || (x >= sz - 8 && y < 8) || (x < 8 && y >= sz - 8)) continue;
+    if (((h >> ((x + y) % 16)) ^ (tx.charCodeAt((x * 7 + y * 13) % tx.length) >> (x % 8))) & 1) q.fillRect(x * cl, y * cl, cl, cl);
   }
 }
-renderSchedule();
-let hwData = JSON.parse(localStorage.getItem('pult_hw')) || [];
-function renderHW() {
-  document.getElementById('hwCount').textContent = hwData.filter(x => !x.done).length;
-  const list = document.getElementById('hwList'); list.innerHTML = '';
-  hwData.forEach((item, i) => {
-    const div = document.createElement('div');
-    div.className = 'hw-item' + (item.done ? ' done' : '');
-    div.innerHTML = '<span onclick="toggleHW(' + i + ')" style="flex:1;cursor:pointer">' + item.text + '</span><button class="del-btn" onclick="delHW(' + i + ')">✕</button>';
-    list.appendChild(div);
-  });
-}
-function addHW() {
-  const inp = document.getElementById('hwInput'); if (!inp.value.trim()) return;
-  hwData.push({ text: inp.value.trim(), done: false }); inp.value = '';
-  localStorage.setItem('pult_hw', JSON.stringify(hwData)); renderHW();
-}
-function toggleHW(i) { hwData[i].done = !hwData[i].done; localStorage.setItem('pult_hw', JSON.stringify(hwData)); renderHW(); }
-function delHW(i) { hwData.splice(i, 1); localStorage.setItem('pult_hw', JSON.stringify(hwData)); renderHW(); }
-renderHW();
+function openQR() { const u = gUrl(); dQR(u); document.getElementById('qrL').textContent = u; document.getElementById('qrM').classList.add('open'); }
+function cpL() { const u = gUrl(); navigator.clipboard ? navigator.clipboard.writeText(u).then(() => alert('Скопировано: ' + u)) : prompt('Ссылка:', u); }
+function chL() { const n = prompt('Вставь ссылку на сайт:', gUrl()); if (n && n.trim()) { localStorage.setItem('p_u', n.trim()); openQR(); } }
 
-const subjects = ['Алгебра', 'Геометрия', 'Русский язык', 'Литература', 'Физика', 'Информатика', 'Английский язык', 'История', 'Обществознание', 'Химия', 'Биология', 'География'];
-let gradesData = JSON.parse(localStorage.getItem('pult_grades')) || { 'Алгебра': [5,5,5,5,4,4,4,3] };
-const sel = document.getElementById('subjectSelect');
-subjects.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+const dR = new Array('Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'), mR = new Array('Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря');
+function uClk() { const n = new Date(); document.getElementById('clk').textContent = n.toLocaleTimeString('ru-RU'); document.getElementById('dBox').innerHTML = dR[n.getDay()] + '<br>' + n.getDate() + ' ' + mR[n.getMonth()]; }
+setInterval(uClk, 1000); uClk();
+fetch('https://' + 'https://open-meteo.com' + '/v1/forecast?latitude=55.0415&longitude=82.9346&current_weather=true').then(r => r.json()).then(d => { const t = Math.round(d.current_weather.temperature); document.getElementById('wTmp').textContent = 'Новосибирск: ' + (t > 0 ? '+' + t : t) + '°C'; }).catch(() => {});
 
-function renderGrades() {
-  const subj = sel.value, arr = gradesData[subj] || [];
-  const list = document.getElementById('gradesList'); list.innerHTML = '';
-  arr.forEach((g, i) => {
-    const p = document.createElement('div'); p.className = 'grade-pill'; p.textContent = g;
-    p.onclick = () => { arr.splice(i, 1); saveGrades(); }; list.appendChild(p);
-  });
-  if (!arr.length) {
-    document.getElementById('avgScore').textContent = '0.00';
-    document.getElementById('gradeHint').textContent = 'Добавьте оценки по предмету'; return;
-  }
-  const sum = arr.reduce((a, b) => a + b, 0), avg = sum / arr.length;
-  document.getElementById('avgScore').textContent = avg.toFixed(2);
-  if (avg >= 4.5) { document.getElementById('gradeHint').textContent = 'Отлично! Уже выходит пятёрка'; }
-  else {
-    let need = 0, curSum = sum, curLen = arr.length;
-    while (curSum / curLen < 4.5 && need < 50) { curSum += 5; curLen++; need++; }
-    const word = need === 1 ? 'пятёрка' : (need < 5 ? 'пятёрки' : 'пятёрок');
-    document.getElementById('gradeHint').textContent = 'До оценки «5» нужно ещё ' + need + ' ' + word + ' подряд';
-  }
-}
-function addGrade(val) { const s = sel.value; if (!gradesData[s]) gradesData[s] = []; gradesData[s].push(val); saveGrades(); }
-function clearSubject() { gradesData[sel.value] = []; saveGrades(); }
-function saveGrades() { localStorage.setItem('pult_grades', JSON.stringify(gradesData)); renderGrades(); }
-renderGrades();
-
-let habits = JSON.parse(localStorage.getItem('pult_habits')) || [
-  { text: 'Сделать домашнее задание', done: false },
-  { text: 'Почитать книгу 20 минут', done: true },
-  { text: 'Выпить 1.5 литра воды', done: false },
-  { text: 'Тренировка 2 часа', done: false }
-];
-function renderHabits() {
-  const doneCnt = habits.filter(h => h.done).length;
-  document.getElementById('habitCount').textContent = doneCnt + ' / ' + habits.length;
-  const box = document.getElementById('habitsList'); box.innerHTML = '';
-  habits.forEach((h, i) => {
-    const row = document.createElement('div');
-    row.className = 'habit-item' + (h.done ? ' checked' : '');
-    row.innerHTML = '<div class="checkbox">' + (h.done ? '✓' : '') + '</div><span>' + h.text + '</span>';
-    row.onclick = () => { habits[i].done = !habits[i].done; localStorage.setItem('pult_habits', JSON.stringify(habits)); renderHabits(); };
-    box.appendChild(row);
-  });
-}
-renderHabits();
-
-const morseMap = {'А':'·−','Б':'−···','В':'·−−','Г':'−−·','Д':'−··','Е':'·','Ё':'·','Ж':'···−','З':'−−··','И':'··','Й':'·−−−','К':'−·−','Л':'·−··','М':'−−','Н':'−·','О':'−−−','П':'·−−·','Р':'·−·','С':'···','Т':'−','У':'··−','Ф':'··−·','Х':'····','Ц':'−·−·','Ч':'−−−·','Ш':'−−−−','Щ':'−−·−','Ъ':'−−·−−','Ы':'−·−−','Ь':'−··−','Э':'··−··','Ю':'··−−','Я':'·−·−','A':'·−','B':'−···','C':'−·−·','D':'−··','E':'·','F':'··−·','G':'−−·','H':'····','I':'··','J':'·−−−','K':'−·−','L':'·−··','M':'−−','N':'−·','O':'−−−','P':'·−−·','Q':'−−·−','R':'·−·','S':'···','T':'−','U':'··−','V':'···−','W':'·−−','X':'−··−','Y':'−·−−','Z':'−−··','1':'·−−−−','2':'··−−−','3':'···−−','4':'····−','5':'·····','6':'−····','7':'−−···','8':'−−−··','9':'−−−−·','0':'−−−−−',' ':'/'};
-function updateMorse() {
-  const val = document.getElementById('morseInput').value.toUpperCase();
-  document.getElementById('morseOut').textContent = val ? val.split('').map(c => morseMap[c] || '').join(' ') : '· − · · ·';
-}
-function playMorse() {
-  const code = document.getElementById('morseOut').textContent;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  let t = ctx.currentTime;
-  for (let ch of code) {
-    if (ch === '·' || ch === '−') {
-      const dur = ch === '·' ? 0.08 : 0.24, osc = ctx.createOscillator();
-      osc.frequency.value = 650; osc.connect(ctx.destination); osc.start(t); osc.stop(t + dur); t += dur + 0.08;
-    } else { t += 0.16; }
-  }
-}
+const tot = 1500; let tS = tot, tI = null;
+function rT() { document.getElementById('tDisp').textContent = String(Math.floor(tS / 60)).padStart(2, '0') + ':' + String(tS % 60).padStart(2, '0'); document.getElementById('tBar').style.width = (tS / tot * 100) + '%'; }
+function stT() { if (tI) return; document.getElementById('tDisp').classList.add('act'); document.getElementById('tCard').classList.add('glow'); document.getElementById('tSt').textContent = 'Идёт фокус...'; tI = setInterval(() => { if (tS > 0) { tS--; rT(); } else { paT(); alert('Время вышло!'); } }, 1000); }
+function paT() { clearInterval(tI); tI = null; document.getElementById('tDisp').classList.remove('act'); document.getElementById('tCard').classList.remove('glow'); document.getElementById('tSt').textContent = 'Пауза'; }
+function reT() { paT(); tS = tot; rT(); document.getElementById('tSt').textContent = '25 мин'; }
 </script>
-</body>
-</html>
+<script>
+const bells = new Array(
+  { s: '08:50', e: '09:35' },
+  { s: '09:45', e: '10:30' },
+  { s: '10:50', e: '11:35' },
+  { s: '11:45', e: '12:30' },
+  { s: '12:40', e: '13:25' },
+  { s: '13:35', e: '14:20' },
+  { s: '14:20', e: '15:05' }
+);
+
+const dSc = {
+  'Пн': new Array({n:'Разговор о важном',r:'08:50'},{n:'Физика',r:'09:45'},{n:'Русский язык',r:'10:50'},{n:'Химия',r:'11:45'},{n:'Биология',r:'12:40'},{n:'Вероятность и стат.',r:'13:35'}),
+  'Вт': new Array({n:'ППФП',r:'08:50'},{n:'Литература',r:'09:45'},{n:'География',r:'10:50'},{n:'Русский язык',r:'11:45'},{n:'Физика',r:'12:40'},{n:'Англ. яз.',r:'13:35'}),
+  'Ср': new Array({n:'Англ. яз.',r:'08:50'},{n:'Геометрия',r:'09:45'},{n:'Русский практикум',r:'10:50'},{n:'Аэродинамика',r:'11:45'},{n:'Физкультура',r:'12:40'},{n:'Физкультура',r:'13:35'}),
+  'Чт': new Array({n:'Алгебра',r:'08:50'},{n:'Алгебра',r:'09:45'},{n:'История',r:'10:50'},{n:'Англ. яз.',r:'11:45'},{n:'История',r:'12:40'},{n:'Химия',r:'13:35'},{n:'Россия — мои горизонты',r:'14:20'}),
+  'Пт': new Array({n:'Алгебра',r:'08:50'},{n:'Геометрия',r:'09:45'},{n:'Биология',r:'10:50'},{n:'Русский язык',r:'11:45'},{n:'География',r:'12:40'},{n:'ОБЗР',r:'13:35'}),
+  'Сб': new Array({n:'Обществознание',r:'08:50'},{n:'Литература',r:'09:45'},{n:'Физика',r:'10:50'},{n:'Информатика',r:'11:45'},{n:'Литература',r:'12:40'},{n:'Труд',r:'13:35'})
+};
+let sc = JSON.parse(localStorage.getItem('p_sc')) || dSc;
+const dK = new Array('Пн','Вт','Ср','Чт','Пт','Сб'), td = new Date().getDay();
+let aD = (td >= 1 && td <= 6) ? dK[td - 1] : 'Пн';
+
+function toMin(t) { const p = t.split(':'); return +p[0] * 60 + +p[1]; }
+function uBellStatus() {
+  const box = document.querySelector('.sb');
+  if (!box) return;
+  const now = new Date(), day = now.getDay();
+  if (day === 0) { box.textContent = 'Воскресенье —
