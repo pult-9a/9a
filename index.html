@@ -249,4 +249,79 @@ function uBellStatus() {
   const box = document.querySelector('.sb');
   if (!box) return;
   const now = new Date(), day = now.getDay();
-  if (day === 0) { box.textContent = 'Воскресенье —
+  if (day === 0) { box.textContent = 'Воскресенье — выходной!'; return; }
+  const todayList = sc[dK[day - 1]] || new Array();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  for (let i = 0; i < todayList.length && i < bells.length; i++) {
+    const s = toMin(bells[i].s), e = toMin(bells[i].e);
+    if (cur < s) {
+      const wait = s - cur;
+      box.textContent = (i === 0 ? 'До 1-го урока (' : 'Перемена • далее ') + todayList[i].n + ': ' + wait + ' мин';
+      return;
+    }
+    if (cur >= s && cur < e) {
+      box.textContent = 'Идёт ' + (i + 1) + '-й урок (' + todayList[i].n + ') • осталось ' + (e - cur) + ' мин';
+      return;
+    }
+  }
+  box.textContent = 'Уроки на сегодня закончились';
+}
+setInterval(uBellStatus, 15000); uBellStatus();
+
+function rSc() {
+  const g = document.getElementById('dGrid'); g.innerHTML = '';
+  dK.forEach(d => { const b = document.createElement('button'); b.className = 'dbtn' + (d === aD ? ' act' : ''); b.textContent = d; b.onclick = () => { aD = d; rSc(); }; g.appendChild(b); });
+  const l = document.getElementById('lList'); l.innerHTML = '';
+  sc[aD].forEach((it, i) => {
+    const r = document.createElement('div'); r.className = 'lr';
+    r.innerHTML = '<div class="ll"><span class="ln">0' + (i + 1) + '</span><span>' + it.n + '</span></div><span class="rb">' + it.r + '</span>';
+    r.onclick = () => { const nn = prompt('Предмет:', it.n); if (nn === null) return; const nr = prompt('Время / кабинет:', it.r); if (nr === null) return; sc[aD][i] = { n: nn || '—', r: nr || '—' }; localStorage.setItem('p_sc', JSON.stringify(sc)); rSc(); uBellStatus(); };
+    l.appendChild(r);
+  });
+}
+function reS() { if (confirm('Сбросить расписание?')) { sc = JSON.parse(JSON.stringify(dSc)); localStorage.setItem('p_sc', JSON.stringify(sc)); rSc(); uBellStatus(); } }
+rSc();
+</script>
+<script>
+let hw = JSON.parse(localStorage.getItem('p_hw')) || new Array();
+function rHW() {
+  document.getElementById('hwC').textContent = hw.filter(x => !x.d).length;
+  const l = document.getElementById('hwL'); l.innerHTML = '';
+  hw.forEach((it, i) => { const d = document.createElement('div'); d.className = 'hwi' + (it.d ? ' dn' : ''); d.innerHTML = '<span onclick="tgHW(' + i + ')" style="flex:1;cursor:pointer">' + it.t + '</span><button class="del" onclick="dlHW(' + i + ')">✕</button>'; l.appendChild(d); });
+}
+function addHW() { const i = document.getElementById('hwIn'); if (!i.value.trim()) return; hw.push({ t: i.value.trim(), d: false }); i.value = ''; localStorage.setItem('p_hw', JSON.stringify(hw)); rHW(); }
+function tgHW(i) { hw[i].d = !hw[i].d; localStorage.setItem('p_hw', JSON.stringify(hw)); rHW(); }
+function dlHW(i) { hw.splice(i, 1); localStorage.setItem('p_hw', JSON.stringify(hw)); rHW(); }
+rHW();
+
+const sb = new Array('Алгебра','Геометрия','Русский язык','Литература','Физика','Информатика','Английский язык','История','Обществознание','Химия','Биология','География','Вероятность и статистика','ОБЗР');
+let gr = JSON.parse(localStorage.getItem('p_gr')) || { 'Алгебра': new Array(5,5,5,5,4,4,4,3) };
+const sl = document.getElementById('sSel'); sb.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sl.appendChild(o); });
+function rGr() {
+  const s = sl.value, a = gr[s] || new Array(), l = document.getElementById('gList'); l.innerHTML = '';
+  a.forEach((g, i) => { const p = document.createElement('div'); p.className = 'gp'; p.textContent = g; p.onclick = () => { a.splice(i, 1); svG(); }; l.appendChild(p); });
+  if (!a.length) { document.getElementById('avgS').textContent = '0.00'; document.getElementById('gHint').textContent = 'Добавьте оценки по предмету'; return; }
+  const sm = a.reduce((x, y) => x + y, 0), av = sm / a.length;
+  document.getElementById('avgS').textContent = av.toFixed(2);
+  if (av >= 4.5) document.getElementById('gHint').textContent = 'Отлично! Уже выходит пятёрка';
+  else { let n = 0, cs = sm, cl = a.length; while (cs / cl < 4.5 && n < 50) { cs += 5; cl++; n++; } document.getElementById('gHint').textContent = 'До оценки «5» нужно ещё ' + n + (n === 1 ? ' пятёрка' : (n < 5 ? ' пятёрки' : ' пятёрок')) + ' подряд'; }
+}
+function addGr(v) { const s = sl.value; if (!gr[s]) gr[s] = new Array(); gr[s].push(v); svG(); }
+function clrS() { gr[sl.value] = new Array(); svG(); }
+function svG() { localStorage.setItem('p_gr', JSON.stringify(gr)); rGr(); }
+rGr();
+
+let hb = JSON.parse(localStorage.getItem('p_hb')) || new Array({t:'Сделать домашнее задание',d:false},{t:'Почитать книгу 20 минут',d:true},{t:'Выпить 1.5 литра воды',d:false},{t:'Тренировка 2 часа',d:false});
+function rHb() {
+  document.getElementById('habC').textContent = hb.filter(h => h.d).length + ' / ' + hb.length;
+  const b = document.getElementById('habL'); b.innerHTML = '';
+  hb.forEach((h, i) => { const r = document.createElement('div'); r.className = 'hi' + (h.d ? ' chk' : ''); r.innerHTML = '<div class="cb">' + (h.d ? '✓' : '') + '</div><span>' + h.t + '</span>'; r.onclick = () => { hb[i].d = !hb[i].d; localStorage.setItem('p_hb', JSON.stringify(hb)); rHb(); }; b.appendChild(r); });
+}
+rHb();
+
+const mm = {'А':'·−','Б':'−···','В':'·−−','Г':'−−·','Д':'−··','Е':'·','Ё':'·','Ж':'···−','З':'−−··','И':'··','Й':'·−−−','К':'−·−','Л':'·−··','М':'−−','Н':'−·','О':'−−−','П':'·−−·','Р':'·−·','С':'···','Т':'−','У':'··−','Ф':'··−·','Х':'····','Ц':'−·−·','Ч':'−−−·','Ш':'−−−−','Щ':'−−·−','Ъ':'−−·−−','Ы':'−·−−','Ь':'−··−','Э':'··−··','Ю':'··−−','Я':'·−·−','A':'·−','B':'−···','C':'−·−·','D':'−··','E':'·','F':'··−·','G':'−−·','H':'····','I':'··','J':'·−−−','K':'−·−','L':'·−··','M':'−−','N':'−·','O':'−−−','P':'·−−·','Q':'−−·−','R':'·−·','S':'···','T':'−','U':'··−','V':'···−','W':'·−−','X':'−··−','Y':'−·−−','Z':'−−··','1':'·−−−−','2':'··−−−','3':'···−−','4':'····−','5':'·····','6':'−····','7':'−−···','8':'−−−··','9':'−−−−·','0':'−−−−−',' ':'/'};
+function upM() { const v = document.getElementById('mIn').value.toUpperCase(); document.getElementById('mOut').textContent = v ? v.split('').map(c => mm[c] || '').join(' ') : '· − · · ·'; }
+function plM() { const cd = document.getElementById('mOut').textContent, ct = new (window.AudioContext || window.webkitAudioContext)(); let t = ct.currentTime; for (let ch of cd) { if (ch === '·' || ch === '−') { const du = ch === '·' ? 0.08 : 0.24, os = ct.createOscillator(); os.frequency.value = 650; os.connect(ct.destination); os.start(t); os.stop(t + du); t += du + 0.08; } else t += 0.16; } }
+</script>
+</body>
+</html>
