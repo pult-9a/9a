@@ -32,8 +32,14 @@
   .tm { font-size: 32px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
   .db { text-align: right; font-size: 13px; color: var(--mu); line-height: 1.35; }
   .wr { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-size: 13px; }
+  .wheel-wrap { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease; margin: 0 auto; }
+  .wheel-wrap.open { max-height: 96px; opacity: 1; margin: 0 auto 8px; }
+  .wheel { height: 90px; overflow-y: scroll; scroll-snap-type: y mandatory; margin: 0 auto; width: 130px; mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); scrollbar-width: none; }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel div { height: 30px; line-height: 30px; text-align: center; scroll-snap-align: center; font-size: 15px; color: var(--mu); cursor: pointer; }
+  .wheel div.on { color: var(--ac); font-size: 19px; font-weight: 800; }
   @keyframes pulse { 0%, 100% { transform: scale(1); text-shadow: 0 0 10px var(--acd); } 50% { transform: scale(1.04); text-shadow: 0 0 24px var(--acg); } }
-  .td { text-align: center; font-size: 48px; font-weight: 800; margin: 8px 0 16px; font-variant-numeric: tabular-nums; }
+  .td { text-align: center; font-size: 48px; font-weight: 800; margin: 4px 0 16px; font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; }
   .td.act { color: var(--ac); animation: pulse 2s infinite ease-in-out; }
   .tb { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
   .bm { background: var(--ac); color: #000; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -91,12 +97,13 @@
 </header>
 <div class="hol"><span>🎄 До каникул (31 дек)</span><b id="hDays">...</b></div>
 <div class="card">
-  <div class="cr"><div><div class="ct">Новосибирск</div><div class="tm" id="clk">00:00:00</div></div><div class="db" id="dBox">Пятница<br>11 Декабря</div></div>
+  <div class="cr"><div><div class="ct">Новосибирск</div><div class="tm" id="clk">00:00:00</div></div><div class="db" id="dBox">Суббота<br>12 Декабря</div></div>
   <div class="wr"><span style="color:var(--mu)" id="wTmp">Новосибирск: -9°C</span><span style="color:var(--ac);font-weight:600">Зарядка на улице</span></div>
 </div>
 <div class="card" id="tCard">
-  <div class="ch"><span>Фокус-таймер</span><span id="tSt">25 мин</span></div>
-  <div class="td" id="tDisp">25:00</div>
+  <div class="ch"><span>Фокус-таймер</span><span class="rl" id="tSt" onclick="tglWheel()">25 мин ▾</span></div>
+  <div class="wheel-wrap" id="tWheelWrap"><div class="wheel" id="tWheel"></div></div>
+  <div class="td" id="tDisp" onclick="tglWheel()">25:00</div>
   <div class="tb"><button class="bm" onclick="stT()">Старт</button><button class="bs" onclick="paT()">Пауза</button><button class="bs" onclick="reT()">Сброс</button></div>
   <div class="pt"><div class="pf" id="tBar"></div></div>
 </div>
@@ -213,11 +220,37 @@ function uClk() { const n = new Date(); document.getElementById('clk').textConte
 setInterval(uClk, 1000); uClk();
 fetch('https://' + 'https://open-meteo.com' + '/v1/forecast?latitude=55.0415&longitude=82.9346&current_weather=true').then(r => r.json()).then(d => { const t = Math.round(d.current_weather.temperature); document.getElementById('wTmp').textContent = 'Новосибирск: ' + (t > 0 ? '+' + t : t) + '°C'; }).catch(() => {});
 
-const tot = 1500; let tS = tot, tI = null;
+let tot = 1500, tS = tot, tI = null, wLock = null;
+const wh = document.getElementById('tWheel'), whWrap = document.getElementById('tWheelWrap');
+for (let m = 0; m <= 91; m++) {
+  const d = document.createElement('div');
+  if (m >= 1 && m <= 90) {
+    d.textContent = m + ' мин';
+    d.dataset.m = m;
+    d.onclick = () => { wh.scrollTo({ top: (m - 1) * 30, behavior: 'smooth' }); };
+  }
+  wh.appendChild(d);
+}
+function tglWheel() {
+  const open = whWrap.classList.toggle('open');
+  if (open) wh.scrollTop = (Math.round(tot / 60) - 1) * 30;
+}
+function setMin(m) {
+  m = Math.max(1, Math.min(90, m));
+  Array.from(wh.children).forEach(el => el.classList.toggle('on', +el.dataset.m === m));
+  if (tI) return;
+  tot = m * 60; tS = tot; rT();
+  document.getElementById('tSt').textContent = m + ' мин ▾';
+}
+wh.addEventListener('scroll', () => {
+  clearTimeout(wLock);
+  wLock = setTimeout(() => setMin(Math.round(wh.scrollTop / 30) + 1), 60);
+});
+setMin(25);
 function rT() { document.getElementById('tDisp').textContent = String(Math.floor(tS / 60)).padStart(2, '0') + ':' + String(tS % 60).padStart(2, '0'); document.getElementById('tBar').style.width = (tS / tot * 100) + '%'; }
-function stT() { if (tI) return; document.getElementById('tDisp').classList.add('act'); document.getElementById('tCard').classList.add('glow'); document.getElementById('tSt').textContent = 'Идёт фокус...'; tI = setInterval(() => { if (tS > 0) { tS--; rT(); } else { paT(); alert('Время вышло!'); } }, 1000); }
-function paT() { clearInterval(tI); tI = null; document.getElementById('tDisp').classList.remove('act'); document.getElementById('tCard').classList.remove('glow'); document.getElementById('tSt').textContent = 'Пауза'; }
-function reT() { paT(); tS = tot; rT(); document.getElementById('tSt').textContent = '25 мин'; }
+function stT() { if (tI) return; whWrap.classList.remove('open'); document.getElementById('tDisp').classList.add('act'); document.getElementById('tCard').classList.add('glow'); document.getElementById('tSt').textContent = 'Идёт фокус...'; tI = setInterval(() => { if (tS > 0) { tS--; rT(); } else { paT(); alert('Время вышло!'); } }, 1000); }
+function paT() { clearInterval(tI); tI = null; document.getElementById('tDisp').classList.remove('act'); document.getElementById('tCard').classList.remove('glow'); document.getElementById('tSt').textContent = 'Пауза ▾'; }
+function reT() { paT(); tS = tot; rT(); document.getElementById('tSt').textContent = (tot / 60) + ' мин ▾'; }
 </script>
 <script>
 const bells = new Array(
