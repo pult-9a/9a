@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Пульт дня 9А</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="apple-touch-icon" href="icon-192.png">
+  
 <style>
   :root { --bg: #0b0b0c; --card: rgba(22, 22, 24, 0.88); --ci: #1f1f23; --tx: #f4f4f6; --mu: #8e8e93; --ac: #f59e0b; --acd: rgba(245, 158, 11, 0.16); --acg: rgba(245, 158, 11, 0.35); --bd: #26262a; --bs: #252529; }
   body.t1 { --ac: #10b981; --acd: rgba(16, 185, 129, 0.16); --acg: rgba(16, 185, 129, 0.35); }
@@ -355,4 +359,10 @@ function upM() { const v = document.getElementById('mIn').value.toUpperCase(); d
 function plM() { const cd = document.getElementById('mOut').textContent, ct = new (window.AudioContext || window.webkitAudioContext)(); let t = ct.currentTime; for (let ch of cd) { if (ch === '·' || ch === '−') { const du = ch === '·' ? 0.08 : 0.24, os = ct.createOscillator(); os.frequency.value = 650; os.connect(ct.destination); os.start(t); os.stop(t + du); t += du + 0.08; } else t += 0.16; } }
 </script>
 </body>
+  <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+  </script>
+  
 </html>
