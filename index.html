@@ -76,7 +76,7 @@
   .mod { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 99; padding: 20px; }
   .mod.open { display: flex; }
   .mb { background: var(--card); border: 1px solid var(--bd); border-radius: 20px; padding: 20px; text-align: center; max-width: 310px; width: 100%; }
-  #qrC { width: 200px; height: 200px; border-radius: 12px; margin: 14px auto; display: block; background: #fff; padding: 10px; }
+  #qrImg { width: 200px; height: 200px; border-radius: 12px; margin: 14px auto; display: block; background: #fff; padding: 10px; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -136,7 +136,7 @@
 <div class="mod" id="qrM" onclick="this.classList.remove('open')">
   <div class="mb" onclick="event.stopPropagation()">
     <h3>QR-код пульта</h3>
-    <canvas id="qrC" width="200" height="200"></canvas>
+    <img id="qrImg" src="" alt="Загрузка QR...">
     <div id="qrL" style="font-size:12px;color:var(--mu);word-break:break-all;margin-bottom:12px"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><button class="bm" onclick="cpL()">Копировать</button><button class="bs" onclick="chL()">Ссылка</button></div>
     <button class="bs" style="width:100%" onclick="document.getElementById('qrM').classList.remove('open')">Закрыть</button>
@@ -195,18 +195,16 @@ function gUrl() {
   const s = localStorage.getItem('p_u'); if (s) return s;
   const h = location.href; return (h.startsWith('file:') || h.includes('localhost')) ? ('https://' + 'pult-9a.github.io/9a/') : h;
 }
-function dQR(tx) {
-  const c = document.getElementById('qrC'), q = c.getContext('2d'), sz = 25, cl = c.width / sz;
-  q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); q.fillStyle = '#000';
-  let h = 2166136261; for (let i = 0; i < tx.length; i++) { h ^= tx.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const f = (ox, oy) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) if (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) q.fillRect((ox + x) * cl, (oy + y) * cl, cl, cl); };
-  f(0, 0); f(sz - 7, 0); f(0, sz - 7);
-  for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-    if ((x < 8 && y < 8) || (x >= sz - 8 && y < 8) || (x < 8 && y >= sz - 8)) continue;
-    if (((h >> ((x + y) % 16)) ^ (tx.charCodeAt((x * 7 + y * 13) % tx.length) >> (x % 8))) & 1) q.fillRect(x * cl, y * cl, cl, cl);
-  }
+function openQR() {
+  const u = gUrl(), enc = encodeURIComponent(u), img = document.getElementById('qrImg');
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = 'https://' + 'quickchart.io' + '/qr?size=220&text=' + enc;
+  };
+  img.src = 'https://' + 'https://qrserver.com' + '/v1/create-qr-code/?size=220x220&data=' + enc;
+  document.getElementById('qrL').textContent = u;
+  document.getElementById('qrM').classList.add('open');
 }
-function openQR() { const u = gUrl(); dQR(u); document.getElementById('qrL').textContent = u; document.getElementById('qrM').classList.add('open'); }
 function cpL() { const u = gUrl(); navigator.clipboard ? navigator.clipboard.writeText(u).then(() => alert('Скопировано: ' + u)) : prompt('Ссылка:', u); }
 function chL() { const n = prompt('Вставь ссылку на сайт:', gUrl()); if (n && n.trim()) { localStorage.setItem('p_u', n.trim()); openQR(); } }
 
